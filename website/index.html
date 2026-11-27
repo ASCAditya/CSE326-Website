@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LPU CampusPulse - Campus Event Portal</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <div class="brand">
+        <span class="brand-badge">LPU</span>
+        <div>
+          <h1>CampusPulse</h1>
+          <p>Lovely Professional University Events</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="tab-btn active" data-tab="explore">Explore Events</button>
+        <button class="tab-btn" data-tab="passes">My Passes (<span id="passCount">0</span>)</button>
+        <button class="tab-btn" data-tab="admin">Admin Panel</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- TAB 1: EXPLORE EVENTS -->
+    <section id="explore-section" class="tab-section active">
+      <div class="hero-banner">
+        <div>
+          <h2>Discover &amp; Register for Campus Events</h2>
+          <p>Browse upcoming fests, hackathons, workshops, seminars, and sports meets at LPU.</p>
+        </div>
+      </div>
+
+      <!-- Search and Category Filter -->
+      <div class="controls-bar">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Search events by title or venue..."
+        />
+        <div class="category-filters" id="categoryFilters">
+          <button class="filter-btn active" data-category="All">All</button>
+          <button class="filter-btn" data-category="Fest">Fest</button>
+          <button class="filter-btn" data-category="Competition">Competition</button>
+          <button class="filter-btn" data-category="Workshop">Workshop</button>
+          <button class="filter-btn" data-category="Seminar">Seminar</button>
+          <button class="filter-btn" data-category="Sports">Sports</button>
+        </div>
+      </div>
+
+      <!-- Event Cards Grid -->
+      <div id="eventsGrid" class="events-grid"></div>
+    </section>
+
+    <!-- TAB 2: MY PASSES -->
+    <section id="passes-section" class="tab-section">
+      <div class="section-header">
+        <h2>My Event Passes</h2>
+        <p>Your confirmed registrations. You can print a pass or cancel your seat.</p>
+      </div>
+      <div id="passesList" class="passes-grid"></div>
+    </section>
+
+    <!-- TAB 3: ADMIN PANEL -->
+    <section id="admin-section" class="tab-section">
+      <div class="section-header admin-header">
+        <div>
+          <h2>Organizer Admin Panel</h2>
+          <p>Add new campus events or manage existing seat capacities.</p>
+        </div>
+        <button id="openAddEventBtn" class="btn-primary">+ Add New Event</button>
+      </div>
+
+      <!-- Summary Stats -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <span class="stat-label">Total Events</span>
+          <strong id="statEvents">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Total Capacity</span>
+          <strong id="statCapacity">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Total Registered</span>
+          <strong id="statRegistered">0</strong>
+        </div>
+      </div>
+
+      <!-- Events Table -->
+      <div class="table-wrapper">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Event Title</th>
+              <th>Category</th>
+              <th>Date</th>
+              <th>Venue</th>
+              <th>Seats</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- REGISTRATION MODAL -->
+  <div id="registerModal" class="modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Register for Event</h3>
+        <button class="close-btn" id="closeRegModal">&times;</button>
+      </div>
+      <p id="regEventTitle" class="modal-subtitle"></p>
+
+      <form id="registerForm">
+        <input type="hidden" id="regEventId" />
+
+        <div class="form-group">
+          <label for="studentName">Full Name</label>
+          <input type="text" id="studentName" required placeholder="e.g. Aditya Chaudhary" />
+        </div>
+
+        <div class="form-group">
+          <label for="studentRegNo">LPU Registration No.</label>
+          <input type="text" id="studentRegNo" required placeholder="e.g. 12304567" />
+        </div>
+
+        <div class="form-group">
+          <label for="studentEmail">University Email</label>
+          <input type="email" id="studentEmail" required placeholder="e.g. name@lpu.in" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="studentProgram">Program</label>
+            <select id="studentProgram" required>
+              <option value="B.Tech CSE">B.Tech CSE</option>
+              <option value="BCA / MCA">BCA / MCA</option>
+              <option value="BBA / MBA">BBA / MBA</option>
+              <option value="B.Sc / M.Sc">B.Sc / M.Sc</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="studentYear">Year</label>
+            <select id="studentYear" required>
+              <option value="1st Year">1st Year</option>
+              <option value="2nd Year">2nd Year</option>
+              <option value="3rd Year">3rd Year</option>
+              <option value="4th Year">4th Year</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary full-width">Confirm Registration</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD EVENT MODAL (ADMIN) -->
+  <div id="addEventModal" class="modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Create New Event</h3>
+        <button class="close-btn" id="closeAddModal">&times;</button>
+      </div>
+
+      <form id="addEventForm">
+        <div class="form-group">
+          <label for="newTitle">Event Title</label>
+          <input type="text" id="newTitle" required placeholder="e.g. AI Robotics Expo" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="newCategory">Category</label>
+            <select id="newCategory" required>
+              <option value="Fest">Fest</option>
+              <option value="Competition">Competition</option>
+              <option value="Workshop">Workshop</option>
+              <option value="Seminar">Seminar</option>
+              <option value="Sports">Sports</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="newCapacity">Max Seats</label>
+            <input type="number" id="newCapacity" min="10" max="1000" value="60" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="newDate">Date</label>
+            <input type="date" id="newDate" required />
+          </div>
+          <div class="form-group">
+            <label for="newTime">Time</label>
+            <input type="text" id="newTime" required placeholder="10:00 AM - 01:00 PM" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="newVenue">Venue</label>
+          <input type="text" id="newVenue" required placeholder="e.g. Block 34, Room 101" />
+        </div>
+
+        <div class="form-group">
+          <label for="newDescription">Description</label>
+          <textarea id="newDescription" rows="3" required placeholder="Short details about the event..."></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary full-width">Publish Event</button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>LPU CampusPulse &copy; 2026 | Lovely Professional University, Punjab</p>
+  </footer>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
